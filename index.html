@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대출 이자 계산기 · 원리금균등·원금균등·만기일시 월 상환액 비교 (거치기간·상환표)</title>
+<meta name="description" content="대출금, 금리, 기간만 넣으면 원리금균등·원금균등·만기일시 상환의 월 상환액과 총이자를 한 번에 비교합니다. 거치기간, 월별 상환 스케줄표까지 무료로 계산하세요.">
+<link rel="canonical" href="https://kyoobaeklee.github.io/loan-calc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="대출 이자 계산기 — 상환 방식 3종 월 상환액·총이자 비교">
+<meta property="og:description" content="주택담보대출·신용대출·전세대출의 월 상환액과 총이자를 바로 계산합니다.">
+<meta property="og:url" content="https://kyoobaeklee.github.io/loan-calc/">
+<meta property="og:locale" content="ko_KR">
+<style>
+  :root { --c:#1f6feb; --bg:#f6f8fa; --warn:#cf222e; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:#1f2328; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.15rem; margin-top:32px; }
+  h3 { font-size:1rem; margin:16px 0 4px; }
+  .card { background:#fff; border:1px solid #d0d7de; border-radius:12px; padding:16px; margin:16px 0; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input, select { width:100%; font-size:1.1rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; background:#fff; }
+  .row { display:flex; gap:8px; } .row > div { flex:1; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  td, th { padding:8px 4px; border-bottom:1px solid #eaeef2; text-align:left; }
+  td:last-child, th:last-child { text-align:right; font-weight:600; }
+  tr.big td { font-size:1.2rem; color:var(--c); }
+  .sub { color:#59636e; font-size:.9rem; }
+  a.next { display:block; background:#fff; border:1px solid var(--c); border-radius:12px; padding:12px 16px; margin:8px 0; color:var(--c); font-weight:600; text-decoration:none; }
+  .src { background:#fff8e1; border:1px solid #f0d58c; border-radius:12px; padding:12px 16px; font-size:.9rem; }
+  footer { color:#59636e; font-size:.85rem; margin:32px 0; }
+  details { margin-top:12px; } summary { cursor:pointer; color:var(--c); font-weight:600; }
+  .sched td, .sched th { font-size:.85rem; text-align:right; font-weight:400; } .sched td:first-child { text-align:left; }
+  .scroll { max-height:420px; overflow:auto; }
+</style>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707890119479925" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+<h1>대출 이자 계산기</h1>
+<p class="sub">대출금, 연 금리, 기간을 넣으면 원리금균등·원금균등·만기일시 세 가지 상환 방식의 월 상환액과 총이자를 한 화면에서 비교합니다. 거치기간과 월별 상환 스케줄표도 볼 수 있습니다.</p>
+
+<section class="card" aria-label="대출 이자 계산">
+  <label for="amount">대출 금액 (원)</label><input id="amount" type="number" inputmode="numeric" min="0" step="1000000" value="300000000">
+  <div class="row">
+    <div><label for="rate">연 금리 (%)</label><input id="rate" type="number" inputmode="decimal" min="0" max="30" step="0.05" value="4"></div>
+    <div><label for="years">기간 (년)</label><input id="years" type="number" inputmode="numeric" min="1" max="50" step="1" value="30"></div>
+    <div><label for="grace">거치 (년)</label><input id="grace" type="number" inputmode="numeric" min="0" max="10" step="1" value="0"></div>
+  </div>
+  <label for="method">상환 스케줄을 볼 방식</label>
+  <select id="method"><option value="annuity">원리금균등 (매달 같은 금액)</option><option value="equal">원금균등 (갈수록 줄어듦)</option><option value="bullet">만기일시 (이자만 내다가 만기에 원금)</option></select>
+  <table id="cmp"></table>
+  <p class="sub" id="note"></p>
+  <details><summary>월별 상환 스케줄표 보기</summary><div class="scroll"><table class="sched" id="sched"></table></div></details>
+</section>
+
+<a class="next" href="/salary-calc/">월 상환액, 내 월급으로 감당될까 → 연봉 실수령액 계산기 (2027 요율)</a>
+
+<article>
+<h2>상환 방식 세 가지, 무엇이 다른가</h2>
+<p><b>원리금균등분할상환</b>은 원금과 이자를 합친 금액을 매달 똑같이 냅니다. 초반에는 이자 비중이 크고 원금이 천천히 줄다가, 뒤로 갈수록 원금 비중이 커집니다. 월 상환액 공식은 <b>대출금 × 월 금리 × (1+월 금리)<sup>개월</sup> ÷ ((1+월 금리)<sup>개월</sup> − 1)</b>이고, 월 금리는 연 금리 ÷ 12입니다. 매달 나가는 돈이 일정해서 가계부를 짜기 쉬워 주택담보대출에서 가장 많이 씁니다.</p>
+<p><b>원금균등분할상환</b>은 원금을 기간으로 똑같이 나눠 갚고, 이자는 남은 원금에만 붙습니다. 첫 달 부담이 가장 크고 매달 조금씩 줄어듭니다. 원금이 빨리 줄어드는 만큼 총이자는 원리금균등보다 적습니다.</p>
+<p><b>만기일시상환</b>은 대출 기간 동안 이자만 내고 원금은 만기에 한 번에 갚습니다. 월 부담은 가장 가볍지만 원금이 끝까지 줄지 않아 총이자가 가장 많습니다. 전세자금대출, 신용대출(마이너스통장 포함)에서 흔합니다.</p>
+<p><b>거치기간</b>은 처음 몇 년 동안 이자만 내고 원금 상환을 미루는 기간입니다. 거치가 끝나면 남은 기간에 원금을 몰아서 갚기 때문에 월 상환액이 올라가고 총이자도 늘어납니다.</p>
+
+<h2>계산 예시</h2>
+<ul>
+  <li><b>주택담보대출 3억원·연 4%·30년</b>: 원리금균등은 매달 1,432,246원, 총이자 약 2억 1,561만원. 원금균등은 첫 달 1,833,333원에서 마지막 달 836,231원으로 줄고 총이자 약 1억 8,050만원. 만기일시는 매달 이자 100만원, 총이자 3억 6,000만원입니다.</li>
+  <li><b>같은 3억원·30년, 금리 3.5%</b>: 원리금균등 월 1,347,134원으로 4%보다 매달 85,112원 적고, 30년 총이자는 약 3,064만원 줄어듭니다. 금리 0.5%p 차이가 이 정도입니다.</li>
+  <li><b>1억원·연 5%·30년 원리금균등</b>: 매달 536,822원. 같은 조건에 거치 1년을 두면 첫 12개월은 이자 416,666원만 내고, 이후 348개월 동안 544,860원씩 내며 총이자는 약 136만원 늘어납니다.</li>
+  <li><b>신용대출 1,000만원·연 5%·1년</b>: 원리금균등 매달 856,075원, 총이자 272,893원. 원금균등은 첫 달 874,999원, 총이자 270,828원입니다.</li>
+  <li><b>전세자금대출 5,000만원·연 3.8%·2년 만기일시</b>: 매달 이자 158,333원, 2년 총이자 약 380만원, 만기에 원금 5,000만원 상환.</li>
+</ul>
+
+<h2>자주 묻는 질문</h2>
+<h3>원리금균등과 원금균등 중 무엇이 유리한가요?</h3>
+<p>총이자만 보면 원금균등이 항상 적습니다. 대신 초반 월 부담이 큽니다. 3억원·4%·30년이면 첫 달 차이가 약 40만원입니다. 초반 현금흐름이 빠듯하면 원리금균등, 여유가 있으면 원금균등이 이자를 아낍니다. 소득 대비 원리금 비율(DSR) 심사에서는 상환 방식에 따라 연간 원리금이 다르게 잡혀 한도가 달라질 수 있습니다.</p>
+<h3>은행 상환액과 몇 원~몇백 원 다른 이유는요?</h3>
+<p>이 계산기는 월 이자를 남은 원금 × 연 금리 ÷ 12로 계산하고 원 미만을 버립니다. 실제 은행은 이자를 실제 일수(365일 기준)로 계산하거나 끝수 처리 방식이 달라 매달 조금씩 차이가 납니다. 변동금리는 금리가 바뀔 때마다 상환액이 다시 계산됩니다.</p>
+<h3>중간에 갚으면 수수료가 있나요?</h3>
+<p>금융소비자보호법 제20조에 따라 중도상환수수료는 원칙적으로 금지이고, 대출일부터 3년 이내에 갚을 때만 예외적으로 받을 수 있습니다. 2025년 1월 13일 이후 새로 맺은 대출은 실제 비용 범위 안에서만 받도록 바뀌어, 은행권 고정금리 주택담보대출 평균 요율이 1.43%에서 0.56%로 낮아졌습니다(금융위원회 발표). 상호금융(농협·수협 등)도 2026년부터 같은 방식이 적용됩니다. 정확한 요율은 내 대출 약정서를 확인하세요.</p>
+<h3>금리 1%p 오르면 얼마나 늘어나나요?</h3>
+<p>금리 칸만 바꿔 보면 바로 나옵니다. 3억원·30년 원리금균등 기준 4%에서 5%로 오르면 월 1,432,246원에서 1,610,465원으로 약 18만원 늘어납니다.</p>
+
+<div class="src">
+  <b>적용 기준</b>: 원리금균등·원금균등·만기일시 표준 상환 공식, 월 금리 = 연 금리 ÷ 12, 월 이자 원 미만 버림(가정), 원리금균등 월 상환액 원 단위 반올림·마지막 달 잔액 정산<br>
+  <b>출처</b>: <a href="https://www.law.go.kr/법령/금융소비자보호에관한법률/제20조" rel="nofollow">국가법령정보센터 금융소비자보호법 제20조(중도상환수수료)</a> · <a href="https://www.fsc.go.kr/po010103/85455" rel="nofollow">금융위원회: 상호금융권 중도상환수수료 인하(2025-10-22)</a><br>
+  <b>최종 확인일</b>: 2026-12-06 (상환 공식은 바뀌지 않으며, 중도상환수수료 제도는 매년 12월에 다시 확인합니다)
+</div>
+
+<h2>다른 계산기</h2>
+<a class="next" href="/brokerage-fee/">집 살 때 같이 드는 돈 → 중개수수료(복비) 계산기</a>
+<a class="next" href="/pyeong-calc/">평수 계산기 (전용·공급면적)</a>
+<a class="next" href="/savings-calc/">갚을 돈 모으기 → 예금·적금 이자 계산기</a>
+<a class="next" href="/">계산기 모음 전체 보기</a>
+</article>
+
+<footer>
+  이 계산기는 참고용입니다. 실제 상환액은 금융기관의 일수 계산 방식, 변동금리 변경, 우대금리, 중도상환 여부에 따라 다를 수 있습니다. 대출 전 상품설명서와 약정서를 확인하세요.
+</footer>
+</main>
+<img src="https://hits.sh/kyoobaeklee.github.io/loan-calc.svg" alt="" width="1" height="1" style="position:absolute;left:-9999px">
+<script src="loan.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var won = function (n) { return Math.round(n).toLocaleString('ko-KR') + '원'; };
+var NAMES = { annuity: '원리금균등', equal: '원금균등', bullet: '만기일시' };
+function render() {
+  var amount = Math.max(0, Math.floor(+$('amount').value || 0)), rate = Math.min(30, Math.max(0, +$('rate').value || 0));
+  var months = Math.min(50, Math.max(1, Math.floor(+$('years').value || 1))) * 12, grace = Math.min(10, Math.max(0, Math.floor(+$('grace').value || 0))) * 12;
+  if (grace >= months) grace = months - 12;
+  var sel = $('method').value, html = '<tr><th>방식</th><th style="text-align:right">월 상환액</th><th>총이자</th></tr>';
+  ['annuity', 'equal', 'bullet'].forEach(function (m) {
+    var s = loanSummary(m, amount, rate, months, grace), last = s.rows[s.rows.length - 1].payment;
+    var pay = m === 'annuity' ? won(s.afterGrace) : m === 'equal' ? won(s.afterGrace) + ' → ' + won(last) : won(s.first) + ' (만기 ' + won(last) + ')';
+    html += '<tr' + (m === sel ? ' class="big"' : '') + '><td>' + NAMES[m] + '</td><td style="text-align:right;font-weight:400">' + pay + '</td><td>' + won(s.interest) + '</td></tr>';
+  });
+  $('cmp').innerHTML = html;
+  $('note').textContent = grace ? '거치 ' + grace / 12 + '년 동안은 매달 이자 ' + won(Math.floor(amount * rate / 1200)) + '만 내고, 위 월 상환액은 거치 후 금액입니다(만기일시는 거치 없음).' : '';
+  var rows = loanSchedule(sel, amount, rate, months, grace);
+  $('sched').innerHTML = '<tr><th>회차</th><th>원금</th><th>이자</th><th>납입액</th><th>잔액</th></tr>' + rows.map(function (r) {
+    return '<tr><td>' + r.n + '</td><td>' + r.principal.toLocaleString('ko-KR') + '</td><td>' + r.interest.toLocaleString('ko-KR') + '</td><td>' + r.payment.toLocaleString('ko-KR') + '</td><td>' + r.balance.toLocaleString('ko-KR') + '</td></tr>';
+  }).join('');
+}
+['amount', 'rate', 'years', 'grace', 'method'].forEach(function (id) { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
+render();
+</script>
+<p style="text-align:center;font-size:.85rem;color:#666;margin:32px 0 16px"><a href="/about.html">사이트 소개·문의</a> · <a href="/privacy.html">개인정보처리방침</a></p>
+</body>
+</html>
